@@ -17,7 +17,7 @@ etas_lsp = { version = ">=0.6.1", path = "crates/etas_lsp" }
 
 # Cross-repo dependencies via git (same pattern as other workspaces)
 etas_code = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.6.2", package = "etas_code" }
-etas_core = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.2.2", package = "etas_core" }
+etas_core = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.2.3", package = "etas_core" }
 etas_std = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.17.2", package = "etas_std" }
 etas_effects = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.17.0", package = "etas_effects" }
 etas_frontend = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.35.0", package = "etas_frontend" }
