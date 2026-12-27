@@ -12,19 +12,19 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/etas-project/etas-ide"
 
 [workspace.dependencies]
-etas_intel = { version = ">=0.6.0", path = "crates/etas_intel" }
-etas_lsp = { version = ">=0.6.0", path = "crates/etas_lsp" }
+etas_intel = { version = ">=0.6.1", path = "crates/etas_intel" }
+etas_lsp = { version = ">=0.6.1", path = "crates/etas_lsp" }
 
 # Cross-repo dependencies via git (same pattern as other workspaces)
 etas_code = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.6.2", package = "etas_code" }
 etas_core = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.2.2", package = "etas_core" }
 etas_std = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.17.2", package = "etas_std" }
-etas_effects = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.16.1", package = "etas_effects" }
-etas_frontend = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.34.0", package = "etas_frontend" }
-etas_hir = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.10.4", package = "etas_hir" }
-etas_driver = { version = ">=0.18.0", git = "https://github.com/etas-project/etas.git", package = "etas_driver" }
+etas_effects = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.17.0", package = "etas_effects" }
+etas_frontend = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.35.0", package = "etas_frontend" }
+etas_hir = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.11.0", package = "etas_hir" }
+etas_driver = { version = ">=0.19.0", git = "https://github.com/etas-project/etas.git", package = "etas_driver" }
 etas_package = { version = ">=0.3.11", git = "https://github.com/etas-project/etas.git", package = "etas_package" }
-etas_types = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.14.0", package = "etas_types" }
+etas_types = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.15.0", package = "etas_types" }
 etas_syntax = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.9.4", package = "etas_syntax" }
 
 serde = { version = ">=1", features = ["derive"] }

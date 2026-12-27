@@ -338,7 +338,7 @@ impl Printer<'_> {
             .and_then(|id| snapshot.types.item_signatures.get(&id));
         let callable = match signature {
             Some(SymbolTypeFact::Flow { signature } | SymbolTypeFact::Tool { signature }) => {
-                Some(signature)
+                Some(signature.as_ref())
             }
             Some(SymbolTypeFact::Agent { signature }) => signature.callable(),
             _ => match item_signature {
