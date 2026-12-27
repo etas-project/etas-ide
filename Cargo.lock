@@ -462,7 +462,7 @@ dependencies = [
 [[package]]
 name = "etas_driver"
 version = "0.19.0"
-source = "git+https://github.com/etas-project/etas.git#f14d83cd9a33e8d83f16452a143615633bbd6944"
+source = "git+https://github.com/etas-project/etas.git#e64e46ede2408d592ec71b21d22cb2988f9a3820"
 dependencies = [
  "bincode",
  "blake3",
@@ -636,7 +636,7 @@ dependencies = [
 [[package]]
 name = "etas_package"
 version = "0.3.11"
-source = "git+https://github.com/etas-project/etas.git#f14d83cd9a33e8d83f16452a143615633bbd6944"
+source = "git+https://github.com/etas-project/etas.git#e64e46ede2408d592ec71b21d22cb2988f9a3820"
 dependencies = [
  "blake3",
  "etas_code",
