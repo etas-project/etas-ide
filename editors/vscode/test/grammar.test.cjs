@@ -48,7 +48,7 @@ function scope(text, needle) {
 }
 
 test('every compiler keyword is highlighted, including standalone/incomplete declarations', () => {
-    assert.ok(keywords.length >= 46);
+    assert.equal(keywords.length, 45);
     for (const keyword of keywords) {
         assert.match(scope(keyword, keyword), /keyword\.|storage\.|constant\.language/, keyword);
     }

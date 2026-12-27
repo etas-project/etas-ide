@@ -74,7 +74,7 @@
       "patterns": [
         { "name": "keyword.control.import.etas", "match": "\\b(module|import|as)\\b" },
         { "name": "keyword.declaration.etas", "match": "\\b(alias|type|enum|spec|impl|flow|effect|policy|action|tool|agent|protocol|extends)\\b" },
-        { "name": "keyword.control.etas", "match": "\\b(if|else|match|for|in|while|limit|retry|return|break|continue)\\b" },
+        { "name": "keyword.control.etas", "match": "\\b(if|else|match|for|in|while|retry|return|break|continue)\\b" },
         { "name": "keyword.control.handler.etas", "match": "\\b(perform|handle|handler|with|resume|finish)\\b" },
         { "name": "keyword.other.etas", "match": "\\b(let|var|where|follows|allow|require|deny|before|after)\\b" },
         { "name": "storage.modifier.etas", "match": "\\b(private|public)\\b" },

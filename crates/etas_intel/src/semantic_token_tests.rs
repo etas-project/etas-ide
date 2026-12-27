@@ -57,7 +57,7 @@ fn assert_token_kind(tokens: &[IntelSemanticToken], text: &str, needle: &str, ex
 
 #[test]
 fn agent_scoped_infer_uses_current_compiler_facts() {
-    let source = "module tokens;\nagent Probe(input: string) -> string { return perform infer<string>(Prompt.new().system(Trusted(\"Echo the input\")).data(input)); }\nflow main() -> i32 { return 0; }\n";
+    let source = "module tokens;\nagent Probe(input: string) -> string { return perform infer<string>(Prompt::new().system(Trusted(\"Echo the input\")).data(input)); }\nflow main() -> i32 { return 0; }\n";
     let (service, uri) = checked(source);
     assert_eq!(
         service
@@ -85,7 +85,7 @@ fn agent_scoped_infer_uses_current_compiler_facts() {
 fn infer_is_not_accepted_as_an_unscoped_flow_operation() {
     let uri = "file:///infer_outside_agent.es".to_owned();
     let mut service = LanguageService::new();
-    service.open_document(uri, "module tokens;\nflow invalid(input: string) -> string { return perform infer<string>(Prompt.new().system(Trusted(\"Echo\")).data(input)); }\nflow main() -> i32 { return 0; }\n".to_owned(), 1);
+    service.open_document(uri, "module tokens;\nflow invalid(input: string) -> string { return perform infer<string>(Prompt::new().system(Trusted(\"Echo\")).data(input)); }\nflow main() -> i32 { return 0; }\n".to_owned(), 1);
     service.ensure_fresh_analysis();
     assert!(
         service
@@ -224,7 +224,7 @@ fn source_imports_types_and_modules_keep_target_kinds() {
 #[test]
 fn action_declarations_and_perform_calls_are_functions() {
     let (service, uri) = checked(
-        "module tokens;\neffect Store extends FileIO { action read(key: string) -> string; }\nflow read_value(key: string) -> string ![Store.read] { return perform Store.read(key); }\nflow main() -> i32 { return 0; }\n",
+        "module tokens;\neffect Store extends FileIO { action read(key: string) -> string; }\nflow read_value(key: string) -> string ![Store::read] { return perform Store::read(key); }\nflow main() -> i32 { return 0; }\n",
     );
     assert_kind(&service, &uri, "read(key", "function");
     assert_kind(&service, &uri, "Store extends", "interface");
@@ -312,9 +312,9 @@ fn generic_and_anonymous_record_construction_uses_checked_hir() {
 #[test]
 fn named_enum_payloads_remain_enum_members_not_record_types() {
     let (service, uri) = checked(
-        "module tokens;\nenum Event { Data { id: string }; }\nflow make(id: string) -> Event { return Event.Data { id = id }; }\nflow main() -> i32 { return 0; }\n",
+        "module tokens;\nenum Event { Data { id: string }; }\nflow make(id: string) -> Event { return Event::Data { id = id }; }\nflow main() -> i32 { return 0; }\n",
     );
-    assert_kind(&service, &uri, "Event.Data", "type");
+    assert_kind(&service, &uri, "Event::Data", "type");
     assert_kind(&service, &uri, "Data {", "enumMember");
     assert_kind(&service, &uri, "id = id", "property");
 }

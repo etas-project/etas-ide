@@ -51,7 +51,7 @@ pub(crate) fn hover(
         .iter()
         .filter_map(|(id, origin)| {
             let span = origin.span();
-            let symbol = snapshot.symbols.get(*id)?;
+            let symbol = snapshot.symbols.get(id)?;
             let declaration_name = if symbol.kind == SymbolKind::EffectAction {
                 symbol.name.rsplit('.').next().unwrap_or(&symbol.name)
             } else {
@@ -158,9 +158,9 @@ pub(crate) fn hover(
                 .resolved_paths
                 .expr_paths
                 .iter()
-                .filter(|resolved| contains(resolved.path.span, doc.source_id, range))
+                .filter(|resolved| contains(resolved.path.span(), doc.source_id, range))
                 .min_by_key(|resolved| {
-                    resolved.path.span.range.end.0 - resolved.path.span.range.start.0
+                    resolved.path.span().range.end.0 - resolved.path.span().range.start.0
                 })?;
             // Module prefixes must not display the final item's signature.
             if resolved.path.segments.last()?.name != name {
@@ -370,7 +370,12 @@ impl Printer<'_> {
             };
             let names = params
                 .iter()
-                .filter_map(|id| snapshot.symbols.get(*id).map(|symbol| symbol.name.clone()))
+                .filter_map(|id| {
+                    snapshot
+                        .symbols
+                        .get(*id)
+                        .map(|symbol| symbol.name.to_string())
+                })
                 .collect::<Vec<_>>();
             let printer = Printer {
                 snapshot,
@@ -466,7 +471,7 @@ impl Printer<'_> {
                 SymbolKind::Spec => format!("spec {}", symbol.name),
                 SymbolKind::Effect => format!("effect {}", symbol.name),
                 SymbolKind::Module => format!("module {}", symbol.name),
-                SymbolKind::TypeParam => symbol.name.clone(),
+                SymbolKind::TypeParam => symbol.name.to_string(),
                 _ => return None,
             },
         };
@@ -743,7 +748,7 @@ fn spec_name(snapshot: &ProjectSemanticSnapshot, spec: &CheckedSpecRef) -> Strin
         CheckedSpecRef::Source(id) => snapshot
             .symbols
             .get(*id)
-            .map(|symbol| symbol.name.clone())
+            .map(|symbol| symbol.name.to_string())
             .unwrap_or_else(|| "<unknown spec>".to_owned()),
         CheckedSpecRef::Std(path) => path.join("."),
         CheckedSpecRef::External(identity) => identity.path.join("."),

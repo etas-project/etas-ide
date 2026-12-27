@@ -59,7 +59,7 @@ test('current compiler: agent-scoped infer, build identity, and analysis status 
     ]) assert.deepEqual(build[key], lockedProducer(name));
     assert.equal((await client.request('etas/analysisStatus')).phase, 'idle');
     const uri = pathToFileURL(path.join(root, 'main.es')).href;
-    const text = 'module agents;\nagent Probe(input: string) -> string { return perform infer<string>(Prompt.new().system(Trusted("Echo the input")).data(input)); }\nflow main() -> i32 { return 0; }\n';
+    const text = 'module agents;\nagent Probe(input: string) -> string { return perform infer<string>(Prompt::new().system(Trusted("Echo the input")).data(input)); }\nflow main() -> i32 { return 0; }\n';
     client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'etas', version: 1, text } });
     assert.deepEqual((await client.diagnostics(uri, 1)).filter(diag => diag.severity === 1), []);
     const ready = await analysisStatus(client, status => status.phase === 'ready');
@@ -265,7 +265,7 @@ test('hover: readable checked signatures, types, effects, imports, and UTF-16 ra
     t.after(async () => { await client.stop(); fs.rmSync(root, { recursive: true, force: true }); });
     const helper = 'module helper;\npublic flow square(x: i32) -> i32 ![] { return x * x; }\n';
     fs.writeFileSync(path.join(src, 'helper.es'), helper);
-    const text = 'module main;\nimport helper.*;\nimport std.text.{trim};\nspec Region;\ntype Root;\nimpl Root ~ Region;\neffect Store extends FileIO { action read<R ~ Region>(key: string) -> string; }\nflow fetch<R ~ Region>(key: string) -> string ![Store.read<R>] { return perform Store.read<R>(key); }\nflow main() -> i32 { let text = "中文😀"; let label = trim(text); let answer = square(4); return answer; }\n';
+    const text = 'module main;\nimport helper.*;\nimport std.text.{trim};\nspec Region;\ntype Root;\nimpl Root ~ Region;\neffect Store extends FileIO { action read<R ~ Region>(key: string) -> string; }\nflow fetch<R ~ Region>(key: string) -> string ![Store::read<R>] { return perform Store::read<R>(key); }\nflow main() -> i32 { let text = "中文😀"; let label = trim(text); let answer = square(4); return answer; }\n';
     const uri = pathToFileURL(path.join(src, 'main.es')).href;
     fs.writeFileSync(path.join(src, 'main.es'), text);
     await client.initialize(pathToFileURL(root).href);

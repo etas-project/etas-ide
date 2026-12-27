@@ -247,6 +247,11 @@ pub(crate) fn document_symbols(parsed: &ParseOutput) -> Vec<DocumentSymbol> {
                             ast::ImplItem::Action(action) => {
                                 Some(symbol(&action.name, action.span, K::Function))
                             }
+                            ast::ImplItem::Tool(tool) => tool
+                                .path
+                                .segments
+                                .last()
+                                .map(|name| symbol(name, tool.span, K::Function)),
                             ast::ImplItem::Error(_) => None,
                         })
                         .collect(),

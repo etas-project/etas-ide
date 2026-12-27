@@ -1118,12 +1118,39 @@ impl LanguageService {
             disk_artifact_access: DiskCacheAccess::Disabled,
             memory_artifact_reuse: MemoryArtifactReuse::Enabled,
             snapshot_detail: SnapshotDetailLevel::Full,
-            collect_pipeline_timing: false,
+            collect_pipeline_timing: tracing::enabled!(tracing::Level::DEBUG),
             retention: Default::default(),
         };
 
         match self.session.check(project_id, request) {
             Ok(response) => {
+                if tracing::enabled!(tracing::Level::DEBUG) {
+                    let pass_time = |name| {
+                        response
+                            .pipeline_records
+                            .iter()
+                            .filter_map(|r| r.timing.as_ref())
+                            .filter(|t| t.pass == name)
+                            .map(|t| t.duration.as_nanos() as u64)
+                            .sum::<u64>()
+                    };
+                    let round = response
+                        .output
+                        .effect_pipeline_artifacts
+                        .as_ref()
+                        .and_then(|artifacts| artifacts.rounds.last());
+                    tracing::debug!(
+                        revision = self.project_revision,
+                        check_ns = started.elapsed().as_nanos() as u64,
+                        effect_ns = pass_time("RunEffectPipelinePass"),
+                        registry_ns = pass_time("PrepareEffectRegistryPass"),
+                        checked = response.body_counts.effect_checked,
+                        reused = response.body_counts.effect_reused,
+                        transferred = round.map_or(0, |r| r.revision_transferred_owners),
+                        shared_facts = round.is_some_and(|r| r.revision_shared_facts != 0),
+                        "resident frontend check"
+                    );
+                }
                 tracing::info!(
                     "run_check: output.checked={} snapshot={} diagnostics={}",
                     response.output.checked.is_some(),
@@ -1491,7 +1518,7 @@ impl LanguageService {
             .resolved_paths
             .expr_paths
             .iter()
-            .find(|resolved| span_contains_offset(resolved.path.span, source_id, offset))
+            .find(|resolved| span_contains_offset(resolved.path.span(), source_id, offset))
             .and_then(|resolved| match &resolved.result {
                 etas_frontend::HirPathResolution::PartialImport {
                     target: ImportTarget::Module(module),
@@ -1515,7 +1542,7 @@ impl LanguageService {
             .resolved_paths
             .expr_paths
             .iter()
-            .find(|resolved| span_contains_offset(resolved.path.span, source_id, offset))
+            .find(|resolved| span_contains_offset(resolved.path.span(), source_id, offset))
             .and_then(|resolved| match &resolved.result {
                 etas_frontend::HirPathResolution::WildcardImport { target, .. } => {
                     self.resolve_module_export(target, segment, snapshot)
@@ -1643,7 +1670,10 @@ impl LanguageService {
             return None;
         };
         let declaration = provider.registry.symbol(symbol)?;
-        let library = &provider.library.program;
+        let library = &provider
+            .executable_library(&Default::default())
+            .ok()?
+            .program;
         if matches!(declaration.decl, etas_std::StdDecl::EffectAction(_)) {
             let source =
                 library
@@ -1663,10 +1693,14 @@ impl LanguageService {
         let owner = declaration.enum_owner.unwrap_or(symbol);
         let item = provider
             .sdk
-            .image
+            .image()
+            .ok()?
             .declarations
             .get(provider.registry.declaration_key(owner)?)?;
-        let library = &provider.library.program;
+        let library = &provider
+            .executable_library(&Default::default())
+            .ok()?
+            .program;
         let span = if declaration.enum_owner.is_some() {
             let etas_hir::HirItem::Enum(owner) = library.hir.items.get(*item)? else {
                 return None;
@@ -1699,7 +1733,7 @@ impl LanguageService {
             .iter()
             .filter_map(|(_, expr)| match expr {
                 etas_hir::HirExpr::Perform { action, .. }
-                | etas_hir::HirExpr::Infer { action, .. } => Some(action),
+                | etas_hir::HirExpr::Infer { action, .. } => Some(action.as_ref()),
                 _ => None,
             })
             .chain(snapshot.hir.handler_arms.iter().map(|(_, arm)| &arm.action));
@@ -1738,8 +1772,11 @@ impl LanguageService {
         else {
             return None;
         };
-        let item = provider.sdk.image.methods.get(identity)?;
-        let library = &provider.library.program;
+        let item = provider.sdk.image().ok()?.methods.get(identity)?;
+        let library = &provider
+            .executable_library(&Default::default())
+            .ok()?
+            .program;
         let etas_hir::HirItem::Flow(method) = library.hir.items.get(*item)? else {
             return None;
         };
@@ -1751,8 +1788,8 @@ impl LanguageService {
         let StdProvider::Artifact(provider) = &self.std_provider else {
             return None;
         };
-        let source = provider
-            .library
+        let library = provider.executable_library(&Default::default()).ok()?;
+        let source = library
             .program
             .sources
             .sources
@@ -2091,8 +2128,14 @@ fn std_session(provider: &StdProvider) -> FrontendSession {
             FrontendSession::with_std_registry(registry.clone())
         }
         StdProvider::Artifact(provider) => {
-            FrontendSession::with_std_registry(provider.registry.clone())
-                .with_standard_library(provider.library.clone())
+            let session = FrontendSession::with_std_registry(provider.registry.clone());
+            provider
+                .with_installed_contracts(session, &Default::default())
+                .unwrap_or_else(|error| {
+                    tracing::warn!(%error, "failed to load SDK contracts, using interface");
+                    FrontendSession::with_std_registry(provider.registry.clone())
+                        .with_standard_library_interface(provider.interface.clone())
+                })
         }
     }
 }

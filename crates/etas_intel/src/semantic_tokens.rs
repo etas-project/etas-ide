@@ -31,12 +31,12 @@ pub(crate) fn collect(
             }
         }
     }
-    for (id, origin) in &snapshot.source_map.symbol_sources {
+    for (id, origin) in snapshot.source_map.symbol_sources.iter() {
         let span = origin.span();
         if span.source != source {
             continue;
         }
-        let Some(symbol) = snapshot.symbols.get(*id) else {
+        let Some(symbol) = snapshot.symbols.get(id) else {
             continue;
         };
         if matches!(
@@ -119,7 +119,7 @@ pub(crate) fn collect(
     }
 
     for resolved in &snapshot.resolved_paths.expr_paths {
-        if resolved.path.span.source != source {
+        if resolved.path.span().source != source {
             continue;
         }
         if let Some(kind) = classifier.expression(resolved) {
@@ -448,7 +448,7 @@ impl<'a> Classifier<'a> {
     }
 
     fn expression(&self, resolved: &HirExprPathResolution) -> Option<u32> {
-        if resolved.path.span.source != self.source {
+        if resolved.path.span().source != self.source {
             return None;
         }
         match &resolved.result {

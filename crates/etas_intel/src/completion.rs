@@ -254,7 +254,7 @@ fn candidate_for_scope_symbol(
     }
     Some(Candidate {
         item: CompletionItem {
-            label: symbol.name.clone(),
+            label: symbol.name.to_string(),
             kind,
             detail: Some(completion_detail_for_symbol(snapshot, symbol)),
             insert_text: None,
@@ -288,7 +288,7 @@ fn completion_for_import_symbol(
         }
         return Some(Candidate {
             item: CompletionItem {
-                label: symbol.name.clone(),
+                label: symbol.name.to_string(),
                 kind,
                 detail: Some(completion_detail_for_symbol(snapshot, target)),
                 insert_text: None,
@@ -306,7 +306,7 @@ fn completion_for_import_symbol(
         }
         return Some(Candidate {
             item: CompletionItem {
-                label: symbol.name.clone(),
+                label: symbol.name.to_string(),
                 kind,
                 detail: Some("imported module".to_string()),
                 insert_text: None,

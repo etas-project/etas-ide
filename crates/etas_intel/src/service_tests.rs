@@ -212,7 +212,7 @@ fn test_hover_alias_nominal_fields_and_nested_types() {
 fn test_hover_effect_contract_and_requested_actions() {
     let tx = spawn_service();
     let uri = "file:///hover_effects.es";
-    let source = "module hover;\nspec Region;\ntype Root;\nimpl Root ~ Region;\neffect Store extends FileIO { action read<R ~ Region>(key: string) -> string; }\nflow fetch<R ~ Region>(key: string) -> string ![Store.read<R>] { return perform Store.read<R>(key); }\nflow main() -> i32 { return 0; }\n";
+    let source = "module hover;\nspec Region;\ntype Root;\nimpl Root ~ Region;\neffect Store extends FileIO { action read<R ~ Region>(key: string) -> string; }\nflow fetch<R ~ Region>(key: string) -> string ![Store::read<R>] { return perform Store::read<R>(key); }\nflow main() -> i32 { return 0; }\n";
     assert_checked(&tx, uri, source);
     let result = assert_hover(
         hover_at(&tx, uri, source, "fetch<R"),
@@ -234,7 +234,7 @@ fn test_hover_effect_contract_and_requested_actions() {
 fn test_hover_tool_agent_and_function_value() {
     let tx = spawn_service();
     let uri = "file:///hover_callables.es";
-    let source = "module hover;\ntool echo(value: string) -> string ![] { return value; }\nagent Greeter(input: string) -> string { return perform infer<string>(Prompt.new().system(Trusted(\"Echo the input\")).data(input)); }\nflow square(x: i32) -> i32 ![] { return x * x; }\nflow main() -> i32 { let callback = square; return callback(2); }\n";
+    let source = "module hover;\ntool echo(value: string) -> string ![] { return value; }\nagent Greeter(input: string) -> string { return perform infer<string>(Prompt::new().system(Trusted(\"Echo the input\")).data(input)); }\nflow square(x: i32) -> i32 ![] { return x * x; }\nflow main() -> i32 { let callback = square; return callback(2); }\n";
     assert_checked(&tx, uri, source);
     assert_hover(
         hover_at(&tx, uri, source, "echo(value"),
@@ -2156,8 +2156,8 @@ public effect Remote {
     action request(url: string) -> string;
 }
 
-public flow fetch(url: string) -> string ![Remote.request] {
-    return perform Remote.request(url);
+public flow fetch(url: string) -> string ![Remote::request] {
+    return perform Remote::request(url);
 }
 "#,
     )
@@ -2188,7 +2188,7 @@ flow = "main"
 
 import remote.api.{Remote, fetch};
 
-flow main() -> i32 ![Remote.request] {
+flow main() -> i32 ![Remote::request] {
     let body = fetch("https://example.com/status");
     return 0;
 }
@@ -2684,7 +2684,7 @@ import std.runtime.checkpoint as capture; import std.io.println as output;
 flow main(args: Array<string>) -> i32 {
     let joined = assemble(["a", "b"], "|");
     let from_module = text.join([joined], "");
-    let problem: IOError = IOError { code = "sample", message = from_module };
+    let problem: IOError = IOError::Host(from_module);
     let failure: Option<IOError> = Some(problem);
     let log = output;
     capture(0);
@@ -2702,7 +2702,7 @@ flow main(args: Array<string>) -> i32 {
     let from_prelude = bundled(copied);
     let from_module = text.join([from_prelude], "");
     let parcel: Parcel<string> = Parcel { value = from_module };
-    let reply: Reply<string> = Reply.Named { value = parcel.value };
+    let reply: Reply<string> = Reply::Named { value = parcel.value };
     let log = output;
     let failure: Option<IOError> = None;
     capture(0);
@@ -2742,7 +2742,7 @@ flow main(args: Array<string>) -> i32 {
         ),
         ("text.join", "join", "text/assembly.es", "join"),
         ("log = output", "output", "io/mod.es", "println"),
-        ("Option<IOError>", "IOError", "io/mod.es", "IOError"),
+        ("Option<IOError>", "IOError", "io/error.es", "IOError"),
     ];
     if supplied_sysroot.is_some() {
         targets.extend([
@@ -2755,7 +2755,7 @@ flow main(args: Array<string>) -> i32 {
             ("bundled(copied)", "bundled", "text/extra.es", "newcomer"),
             ("Parcel<string>", "Parcel", "text/extra.es", "Parcel"),
             ("Reply<string>", "Reply", "text/extra.es", "Reply"),
-            ("Reply.Named", "Named", "text/extra.es", "Named"),
+            ("Reply::Named", "Named", "text/extra.es", "Named"),
         ]);
     }
     for (needle, token, file, declaration) in targets {
@@ -2793,6 +2793,7 @@ fn hover_distinguishes_action_signature_generics_from_selectors() {
     let tx = spawn_service();
     let uri = "file:///hover_action_generics.es";
     let source = r#"module hover;
+import std.task.Task;
 effect Examples {
     action<T, effect E> await(task: Task<T, ![E]>) -> T;
     action<T> select<Key>(key: Key, value: T) -> T;

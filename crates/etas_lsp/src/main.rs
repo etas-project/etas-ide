@@ -15,6 +15,13 @@ fn init_tracing() {
 
     let _ = tracing_subscriber::fmt()
         .with_writer(Mutex::new(file))
+        .with_max_level(
+            if env::var_os("ETAS_LSP_PROFILE").as_deref() == Some(std::ffi::OsStr::new("1")) {
+                tracing::Level::DEBUG
+            } else {
+                tracing::Level::INFO
+            },
+        )
         .with_target(false)
         .try_init();
 }

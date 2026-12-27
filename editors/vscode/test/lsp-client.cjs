@@ -63,6 +63,9 @@ class LspClient {
         }
     }
     async initialize(rootUri = null, initializationOptions) {
+        if (initializationOptions === undefined && process.env.ETAS_STD_SYSROOT) {
+            initializationOptions = { sysroot: path.resolve(process.env.ETAS_STD_SYSROOT) };
+        }
         const result = await this.request('initialize', {
             processId: process.pid, rootUri, initializationOptions,
             capabilities: { workspace: { semanticTokens: { refreshSupport: true } } },

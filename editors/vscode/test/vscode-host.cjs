@@ -17,6 +17,9 @@ async function eventually(query, accept, label) {
 async function run() {
     if (process.env.ETAS_LSP_BIN) {
         await vscode.workspace.getConfiguration('etas.lsp').update('path', process.env.ETAS_LSP_BIN, vscode.ConfigurationTarget.Global);
+        if (process.env.ETAS_STD_SYSROOT) {
+            await vscode.workspace.getConfiguration('etas').update('sysroot', path.resolve(process.env.ETAS_STD_SYSROOT), vscode.ConfigurationTarget.Global);
+        }
     }
     const extension = vscode.extensions.getExtension('etas-project.etas');
     assert.ok(extension, 'Etas extension must be loaded by VS Code');
@@ -33,7 +36,8 @@ async function run() {
         const symbols = await eventually(
             () => vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', uri),
             result => Array.isArray(result) && result.length > 0, 'outline: ' + name);
-        assert.ok(symbols.some(symbol => symbol.name.startsWith('nomo')), name);
+        const moduleName = /^\s*module\s+([^;\s]+)\s*;/m.exec(doc.getText())?.[1];
+        assert.ok(moduleName && symbols.some(symbol => symbol.name === moduleName), name);
         const legend = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokensLegend', uri);
         const tokens = await eventually(
             () => vscode.commands.executeCommand('vscode.provideDocumentSemanticTokens', uri),
@@ -185,7 +189,7 @@ async function run() {
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
-    console.log('VS Code E2E passed: ' + checked + ' nomo files, ' + hoversChecked + ' checked hovers, outline, semantic providers, parse errors and recovery');
+    console.log('VS Code E2E passed: ' + checked + ' project files, ' + hoversChecked + ' checked hovers, outline, semantic providers, parse errors and recovery');
 }
 
 exports.run = async function () {

@@ -29,12 +29,28 @@ that needs the compatibility provider.
 
 For a package project, open the folder containing `etas.toml` so the server can
 load the project and its imports. Build and run programs with the
-[Etas CLI](https://github.com/etas-project/etas#quickstart); the extension provides
-editing support, not a second interpreter.
+[Etas CLI](https://github.com/etas-project/etas#quickstart). The extension provides
+editing support.
 
 `build-std` builds the SDK from the revisions in `Cargo.lock`. To reuse an
 existing matching SDK, set `ETAS_STD_SYSROOT` to the directory containing
 `std/manifest.json`. `package:vsix` bundles that SDK and the language server.
+
+A local build validates the supplied SDK. Release builders can set
+`ETAS_PACKAGED_STD_IDENTITY` when compiling the language server to pair it
+with the SDK they built and verified. Use the identity from that build's
+trusted installation receipt. Keep this variable unset for other SDKs.
+
+## Resident effect profiling
+
+Start `etas-lsp` with `ETAS_LSP_PROFILE=1` to enable per-revision timing.
+`ETAS_LSP_LOG` selects the log file. Filter on `resident frontend check`.
+`check_ns` covers applying changes and checking, `effect_ns` covers
+`RunEffectPipelinePass`, and `registry_ns` reports registry preparation
+separately. `checked` includes validated equivalent edits. `transferred`
+counts owners the incremental solver actually analyzed, and `shared_facts` records
+reuse of the entire checked fact table in this language server process.
+These timings exclude editor transport and debounce.
 
 ## Documentation
 
