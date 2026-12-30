@@ -12,15 +12,15 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/etas-project/etas-ide"
 
 [workspace.dependencies]
-etas_intel = { version = ">=0.6.6", path = "crates/etas_intel" }
-etas_lsp = { version = ">=0.6.6", path = "crates/etas_lsp" }
+etas_intel = { version = ">=0.6.7", path = "crates/etas_intel" }
+etas_lsp = { version = ">=0.6.7", path = "crates/etas_lsp" }
 
 # Cross-repo dependencies via git (same pattern as other workspaces)
 etas_code = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.6.2", package = "etas_code" }
 etas_core = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.2.3", package = "etas_core" }
 etas_std = { git = "https://github.com/etas-project/etas-core.git", version = ">=0.18.0", package = "etas_std" }
 etas_effects = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.20.0", package = "etas_effects" }
-etas_frontend = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.38.2", package = "etas_frontend" }
+etas_frontend = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.38.3", package = "etas_frontend" }
 etas_hir = { git = "https://github.com/etas-project/etas-frontend.git", version = ">=0.14.0", package = "etas_hir" }
 etas_driver = { version = ">=0.22.0", git = "https://github.com/etas-project/etas.git", package = "etas_driver" }
 etas_package = { version = ">=0.4.0", git = "https://github.com/etas-project/etas.git", package = "etas_package" }
